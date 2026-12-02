@@ -3,28 +3,46 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function interior()
+    public function interior(Request $request)
     {
-        $products = Product::where('category', 'interior')->get();
-
-        return view('products', [
-            'title'       => 'Interior',
-            'description' => 'Turn your cabin into a private lounge. Light, mood, and detail, all dialed in.',
-            'products'    => $products,
-        ]);
+        return $this->listing(
+            $request,
+            'interior',
+            'Interior',
+            'Turn your cabin into a private lounge. Light, mood, and detail, all dialed in.'
+        );
     }
 
-    public function exterior()
+    public function exterior(Request $request)
     {
-        $products = Product::where('category', 'exterior')->get();
+        return $this->listing(
+            $request,
+            'exterior',
+            'Exterior',
+            'Turn heads before the engine even starts. Lighting and details that own every street.'
+        );
+    }
+
+    private function listing(Request $request, string $category, string $title, string $description)
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        $products = Product::with('variants')
+            ->where('category', $category)
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+            ->orderBy('id')
+            ->paginate(6)
+            ->withQueryString(); // keeps ?search=... on the pagination links
 
         return view('products', [
-            'title'       => 'Exterior',
-            'description' => 'Turn heads before the engine even starts. Lighting and details that own every street.',
+            'title'       => $title,
+            'description' => $description,
             'products'    => $products,
+            'search'      => $search,
         ]);
     }
 }

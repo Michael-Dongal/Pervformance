@@ -2,65 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ProductVariant;
 use App\Http\Requests\StoreProductVariantRequest;
 use App\Http\Requests\UpdateProductVariantRequest;
+use App\Models\Product;
+use App\Models\ProductVariant;
 
 class ProductVariantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(StoreProductVariantRequest $request, Product $product)
     {
-        //
+        $data = ['name' => $request->validated('name')];
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('products', 'uploads');
+        }
+
+        $product->variants()->create($data);
+
+        return redirect()->route('admin.products.edit', $product)->with('status', 'Variant added.');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function update(UpdateProductVariantRequest $request, Product $product, ProductVariant $variant)
     {
-        //
+        abort_unless($variant->product_id === $product->id, 404);
+
+        $old = $variant->image;
+        $variant->name = $request->validated('name');
+
+        if ($request->hasFile('image')) {
+            $variant->image = $request->file('image')->store('products', 'uploads');
+        }
+
+        $variant->save();
+
+        if ($request->hasFile('image')) {
+            ProductVariant::forgetUploaded($old);
+        }
+
+        return redirect()->route('admin.products.edit', $product)->with('status', 'Variant updated.');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreProductVariantRequest $request)
+    public function destroy(Product $product, ProductVariant $variant)
     {
-        //
-    }
+        abort_unless($variant->product_id === $product->id, 404);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ProductVariant $productVariant)
-    {
-        //
-    }
+        ProductVariant::forgetUploaded($variant->image);
+        $variant->delete();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(ProductVariant $productVariant)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateProductVariantRequest $request, ProductVariant $productVariant)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(ProductVariant $productVariant)
-    {
-        //
+        return redirect()->route('admin.products.edit', $product)->with('status', 'Variant deleted.');
     }
 }

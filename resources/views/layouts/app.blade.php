@@ -26,6 +26,12 @@
           </div>
         </div>
         <button type="button" id="consign-btn">Consignment</button>
+          @guest
+          <a href="/login" class="{{ request()->routeIs('login') ? 'on' : '' }}">Login</a>
+          @endguest
+          @auth
+            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">Dashboard</a>
+          @endauth
       </nav>
     </div>
   </header>
@@ -50,7 +56,7 @@
   </div>
 </div>
 
-<script>var IMG_URL = "{{ asset('images') }}/";</script>
+<script>var IMG_URL = "{{ asset('storage') }}/";</script>
 <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

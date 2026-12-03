@@ -7,12 +7,22 @@
   <div class="wrap">
     <div class="head"><h2>{{ $title }}</h2><p>{{ $description }}</p></div>
 
+    {{-- Slides: "Creating a Search Form" (GET sends the keyword through the URL) --}}
+    <form class="search" action="{{ url()->current() }}" method="GET">
+      <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products">
+      <button class="btn" type="submit">Search</button>
+    </form>
+
+    @if ($products->isEmpty())
+      <p class="empty">No products found.</p>
+    @endif
+
     <div class="grid" data-n="{{ $products->count() }}">
       @foreach ($products as $product)
         <article class="card">
           <div class="ph">
             @if ($product->image)
-              <img src="{{ asset('images/' . $product->image) }}" alt="{{ $product->name }}" onerror="this.parentNode.textContent = 'PRODUCT PHOTO'">
+              <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" onerror="this.parentNode.textContent = 'PRODUCT PHOTO'">
             @else
               PRODUCT PHOTO
             @endif
@@ -33,6 +43,9 @@
         </article>
       @endforeach
     </div>
+
+    {{-- Slides: "Displaying Pagination Links" --}}
+    <div class="pager">{{ $products->links() }}</div>
 
     <div class="help"><button class="helplink" id="help-link" type="button" data-category="{{ $title }}">Can’t find what you’re looking for? Chat with us. We’d be happy to help. <span>→</span></button></div>
   </div>

@@ -1,87 +1,119 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    /* ---------- Public pages (existing): now with searching + pagination ---------- */
+
+    public function interior(Request $request)
+    {
+        return $this->publicList($request, 'interior', 'Interior',
+            'Turn your cabin into a private lounge. Light, mood, and detail, all dialed in.');
+    }
+
+    public function exterior(Request $request)
+    {
+        return $this->publicList($request, 'exterior', 'Exterior',
+            'Turn heads before the engine even starts. Lighting and details that own every street.');
+    }
+
+    private function publicList(Request $request, string $category, string $title, string $description)
+    {
+        $search = $request->query('search', '');
+        $products = Product::where('category', $category)
+            ->where('name', 'like', '%' . $search . '%')
+            ->orderBy('id')->paginate(10)->withQueryString();
+
+        return view('products', compact('products', 'title', 'description'));
+    }
+
+    /* ---------- Admin CRUD (routes: Route::resource('products', ...)) ---------- */
+
+    // Slides: "Searching with Pagination"
     public function index(Request $request)
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = $request->query('search', '');
+        $products = Product::where('name', 'like', '%' . $search . '%')
+            ->orderBy('id')->paginate(10)->withQueryString();
 
-        $products = Product::withCount('variants')
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
-            ->orderBy('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.products.index', compact('products', 'search'));
+        return view('products.index', compact('products'));
     }
 
     public function create()
     {
-        return view('admin.products.create', ['product' => new Product(['category' => 'interior', 'kind' => 'proof'])]);
+        return view('products.create');
     }
 
-    public function store(StoreProductRequest $request)
+    // Slides: "Inserting an Image"
+    public function store(Request $request)
     {
-        $data = $request->validated();
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'category' => 'required|in:interior,exterior',
+            'kind' => 'required|in:proof,variants,types',
+            'description' => 'required|string',
+            'image' => 'required|image|max:2048',
+        ]);
         $data['requestable'] = $request->boolean('requestable');
-
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('products', 'uploads');
-        }
-
+        $data['image'] = $request->file('image')
+            ->store('products', 'public');
         Product::create($data);
 
-        return redirect()->route('admin.products.index')->with('status', 'Product created.');
+        return redirect('/products');
     }
 
     public function edit(Product $product)
     {
-        $product->load('variants');
-
-        return view('admin.products.edit', compact('product'));
+        return view('products.edit', compact('product'));
     }
 
-    public function update(UpdateProductRequest $request, Product $product)
+    // Slides: "Updating an Image"
+    public function update(Request $request, Product $product)
     {
-        $data = $request->validated();
-        $data['requestable'] = $request->boolean('requestable');
-        unset($data['image']);
-
-        $old = $product->image;
-        $product->fill($data);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'category' => 'required|in:interior,exterior',
+            'kind' => 'required|in:proof,variants,types',
+            'description' => 'required|string',
+            'image' => 'nullable|image|max:2048',
+        ]);
+        $product->update([
+            'name' => $data['name'],
+            'category' => $data['category'],
+            'kind' => $data['kind'],
+            'description' => $data['description'],
+            'requestable' => $request->boolean('requestable'),
+        ]);
 
         if ($request->hasFile('image')) {
-            $product->image = $request->file('image')->store('products', 'uploads');
+            $old = $product->image;
+            $product->image = $request->file('image')
+                ->store('products', 'public');
+            $product->save();
+            if ($old) Storage::disk('public')->delete($old);
         }
 
-        $product->save();
-
-        // Only remove the old file after the new one is saved.
-        if ($request->hasFile('image')) {
-            Product::forgetUploaded($old);
-        }
-
-        return redirect()->route('admin.products.index')->with('status', 'Product updated.');
+        return redirect('/products');
     }
 
+    // Slides: "Deleting an Image"
     public function destroy(Product $product)
     {
-        // Deleting the database row does not delete the files, so remove them first.
         foreach ($product->variants as $variant) {
-            $variant::forgetUploaded($variant->image);
+            if ($variant->image) {
+                Storage::disk('public')->delete($variant->image);
+            }
         }
-        Product::forgetUploaded($product->image);
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+        $product->delete();
 
-        $product->delete(); // variants are removed by the cascade in the migration
-
-        return redirect()->route('admin.products.index')->with('status', 'Product deleted.');
+        return redirect('/products');
     }
 }

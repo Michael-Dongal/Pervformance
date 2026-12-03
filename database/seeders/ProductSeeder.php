@@ -90,9 +90,9 @@ class ProductSeeder extends Seeder
         }
 
         $variants = [
-            ['name' => 'Electric Car', 'image' => null],
-            ['name' => 'Black',        'image' => null],
-            ['name' => 'White',        'image' => 'ACRYLIC PLAT PUTIH.jpg'],
+            ['name' => 'Electric Car', 'image' => 'extproduct_6.png'],
+            ['name' => 'Black',        'image' => 'extproduct_7.png'],
+            ['name' => 'White',        'image' => 'extproduct_8.png'],
         ];
 
         $acrylic = Product::where('name', 'Acrylic Plate')->first();
@@ -110,12 +110,14 @@ class ProductSeeder extends Seeder
             return null;
         }
 
+        $base = pathinfo($base, PATHINFO_FILENAME);   // "intproduct_1.png" -> "intproduct_1"
+
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
             foreach ([$ext, strtoupper($ext)] as $e) {
                 $file = public_path('images/' . $base . '.' . $e);
 
                 if (is_file($file)) {
-                    $path = 'products/' . Str::slug($base) . '.' . $ext;
+                    $path = 'products/' . $base . '.' . $ext;
                     Storage::disk('public')->put($path, file_get_contents($file));
 
                     return $path;

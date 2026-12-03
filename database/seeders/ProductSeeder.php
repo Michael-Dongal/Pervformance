@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
 {
@@ -79,6 +81,8 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $item) {
+            $item['image'] = $this->storeImage($item['image']);
+
             Product::updateOrCreate(
                 ['name' => $item['name']],
                 $item
@@ -86,9 +90,9 @@ class ProductSeeder extends Seeder
         }
 
         $variants = [
-            ['name' => 'Electric Car', 'image' => 'extproduct_6.png'],
-            ['name' => 'Black',        'image' => 'extproduct_7.png'],
-            ['name' => 'White',        'image' => 'extproduct_8.png'],
+            ['name' => 'Electric Car', 'image' => null],
+            ['name' => 'Black',        'image' => null],
+            ['name' => 'White',        'image' => 'ACRYLIC PLAT PUTIH.jpg'],
         ];
 
         $acrylic = Product::where('name', 'Acrylic Plate')->first();
@@ -96,8 +100,29 @@ class ProductSeeder extends Seeder
         foreach ($variants as $variant) {
             ProductVariant::updateOrCreate(
                 ['product_id' => $acrylic->id, 'name' => $variant['name']],
-                ['image' => $variant['image']]
+                ['image' => $this->storeImage($variant['image'])]
             );
         }
+    }
+    private function storeImage(?string $base): ?string
+    {
+        if (! $base) {
+            return null;
+        }
+
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            foreach ([$ext, strtoupper($ext)] as $e) {
+                $file = public_path('images/' . $base . '.' . $e);
+
+                if (is_file($file)) {
+                    $path = 'products/' . Str::slug($base) . '.' . $ext;
+                    Storage::disk('public')->put($path, file_get_contents($file));
+
+                    return $path;
+                }
+            }
+        }
+
+        return null;
     }
 }

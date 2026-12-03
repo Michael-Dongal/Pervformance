@@ -3,13 +3,10 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasImage;
 use Illuminate\Database\Eloquent\Model;
 
 class ProductVariant extends Model
 {
-    use HasImage;
-
     protected $fillable = [
         'product_id',
         'name',

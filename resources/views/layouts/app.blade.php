@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;1,600;1,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<style>{!! file_get_contents(resource_path('css/app.css')) !!}</style>
 </head>
 <body data-view="@yield('view')">
 <div class="page">

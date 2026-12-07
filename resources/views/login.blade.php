@@ -14,7 +14,7 @@
       <input id="email" type="email" name="email" value="{{ old('email') }}">
       <label for="password">Password</label>
       <input id="password" type="password" name="password">
-      @error('email') <p class="err">{{ $message }}</p> @enderror
+      @if ($errors->any()) <p class="err">{{ $errors->first() }}</p> @endif
       <button class="btn solid" type="submit">Login</button>
     </form>
   </div>

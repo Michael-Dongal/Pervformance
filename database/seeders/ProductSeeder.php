@@ -57,7 +57,7 @@ class ProductSeeder extends Seeder
             [
                 'name'        => 'Slimframe',
                 'category'    => 'exterior',
-                'kind'        => 'types',
+                'kind'        => 'variants',   // was 'types'
                 'requestable' => false,
                 'description' => 'Ultra-thin plate frames for a sleek, minimal look. Pick your style.',
                 'image'       => 'extproduct_3.png',
@@ -103,7 +103,24 @@ class ProductSeeder extends Seeder
                 ['image' => $this->storeImage($variant['image'])]
             );
         }
+        $slimframe = Product::where('name', 'Slimframe')->first();
+
+        $slimframeStyles = [
+            ['name' => 'Style 1', 'image' => 'extproduct_9.png'],
+            ['name' => 'Style 2', 'image' => 'extproduct_10.png'],
+            ['name' => 'Style 3', 'image' => 'extproduct_11.png'],
+            ['name' => 'Style 4', 'image' => 'extproduct_12.png'],
+            ['name' => 'Style 5', 'image' => 'extproduct_13.png'],
+        ];
+
+        foreach ($slimframeStyles as $style) {
+            ProductVariant::updateOrCreate(
+                ['product_id' => $slimframe->id, 'name' => $style['name']],
+                ['image' => $this->storeImage($style['image'])]
+            );
+        }
     }
+    
     private function storeImage(?string $base): ?string
     {
         if (! $base) {

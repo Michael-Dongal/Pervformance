@@ -7,7 +7,6 @@
   <div class="wrap">
     <div class="head"><h2>Login</h2><p>Admin access only. Visitors can browse the site without logging in.</p></div>
 
-    {{-- Slides: "Creating a Login Form" --}}
     <form class="form narrow" action="/login" method="POST">
       @csrf
       <label for="email">Email</label>

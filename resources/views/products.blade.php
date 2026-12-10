@@ -7,7 +7,6 @@
   <div class="wrap">
     <div class="head"><h2>{{ $title }}</h2><p>{{ $description }}</p></div>
 
-    {{-- Slides: "Creating a Search Form" (GET sends the keyword through the URL) --}}
     <form class="search" action="{{ url()->current() }}" method="GET">
       <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products">
       <button class="btn" type="submit">Search</button>

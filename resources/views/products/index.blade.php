@@ -14,6 +14,10 @@
         <button class="btn" type="submit">Search</button>
       </form>
       <a class="btn solid" href="/products/create">+ New product</a>
+      <form action="/logout" method="POST" class="inline">
+        @csrf
+        <button class="btn" type="submit">Logout</button>
+      </form>
     </div>
 
     <div class="tbl-wrap">
@@ -47,7 +51,6 @@
     </table>
     </div>
 
-    {{-- Slides: "Displaying Pagination Links" --}}
     <div class="pager">{{ $products->links() }}</div>
   </div>
 </section>
